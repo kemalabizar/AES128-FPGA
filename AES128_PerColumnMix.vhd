@@ -50,6 +50,6 @@ begin
 	--
 	Y (31 downto 24)	<= S_0C xor S_1C xor X(23 downto 16) xor X(15 downto 8) xor X(7 downto 0);
 	Y (23 downto 16)	<= X(31 downto 24) xor S_1C xor S_2C xor X(15 downto 8) xor X(7 downto 0);
-	Y (15 downto 8)	<= X(31 downto 24) xor X(23 downto 16) xor S_2C xor S_3C xor X(7 downto 0);
+	Y (15 downto 8)		<= X(31 downto 24) xor X(23 downto 16) xor S_2C xor S_3C xor X(7 downto 0);
 	Y (7 downto 0)		<= S_0C xor X(31 downto 24) xor X(23 downto 16) xor X(15 downto 8) xor S_3C;
 end architecture RTL;

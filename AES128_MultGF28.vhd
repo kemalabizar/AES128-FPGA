@@ -34,14 +34,20 @@ entity AES128_MultGF28 is port (
 ); end entity AES128_MultGF28;
 
 architecture RTL of AES128_MultGF28 is
-	signal C : std_logic_vector (7 downto 0);
-	signal D : std_logic_vector (7 downto 0);
+	component Subcomp_Mux8_2 is port (
+		D0	: in std_logic_vector (7 downto 0);
+		D1	: in std_logic_vector (7 downto 0);
+		Q	: out std_logic_vector (7 downto 0);
+		SEL : in std_logic
+	); end component Subcomp_Mux8_2;
+	signal A0	: std_logic_vector (7 downto 0);
+	signal A1	: std_logic_vector (7 downto 0);
+	signal P	: std_logic_vector (7 downto 0);
+	signal S	: std_logic;
 begin
-	C <= std_logic_vector (unsigned(X) sll 1);
-	process begin
-		if X(7) = '1' then D <= C xor "00011011";
-		elsif X(7) = '0' then D <= C;
-		end if;
-	end process;
-	Y <= D;
+	S <= X(7);
+	A0 <= (X(6 downto 0) & "0");
+	A1 <= (X(6 downto 0) & "0") xor "00011011";
+	selection : Subcomp_Mux8_2 port map (D0 => A0, D1 => A1, Q => P, SEL => S);
+	Y <= P;
 end architecture RTL;
