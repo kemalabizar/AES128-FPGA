@@ -1,6 +1,6 @@
 -- AES128 Encryption (version 0.2)
 -- Copyright (c) 2026 Muhammad Kemal Abizar, Galvin Efrem Lesmana, Hanif Abdul Aziz
--- NOTE 18/12/2026: FULLY REBUILT, MASIH BELUM ADA CONTROL WIRING YANG BENER
+-- NOTE 18/12/2026: Entire device's output verified per FIPS 197 test vectors.
 
 --	MIT License
 --
@@ -129,7 +129,7 @@ begin
 		case state_now is
 			when idle =>
 				SIG_DONE <= '0';
-				round <= "0000";
+				round <= "0001";
 				if falling_edge(SIG_START) then
 					state_now <= busy;
 					state_next <= busy;
@@ -145,18 +145,46 @@ begin
 					state_next <= idle;
 				end if;
 		end case;
-		if falling_edge(CLK_50M) then
-			null;
-		end if;
-		if rising_edge(CLK_50M) then
+		if rising_edge(CLK_50M) then		-- RISING EDGE ACTIVITIES
 			state_now <= state_next;
 			if state_next = busy then
 				round <= round + 1;
 			end if;
+		elsif falling_edge(CLK_50M) then	-- FALLING EDGE ACTIVITIES
+			null;
 		end if;
 	end process;
 	-- control signals AGH I HATE THIS MORE THAN ANYTHING
-	-- INGAT, REGISTER BAKAL SET NEW VALUE KALO RISING EDGE!!!!!!
-	process (Ctrl_Mux_E1, Ctrl_Mux_K1, Ctrl_Mux_E5, Ctrl_Reg_C_Enb, Ctrl_Reg_KT_Enb, state_now, round) begin
+	-- INGAT, REGISTER BAKAL SET NEW VALUE KALO FALLING EDGE!!!!!!
+	process (CLK_50M, Ctrl_Mux_E1, Ctrl_Mux_K1, Ctrl_Mux_E5, Ctrl_Reg_C_Enb, Ctrl_Reg_KT_Enb, state_now, round) begin
+		if state_now = idle then
+			Ctrl_Mux_E1 <= '0';
+			Ctrl_Mux_K1 <= '0';
+			Ctrl_Mux_E5 <= '0';
+			Ctrl_Reg_C_Enb <= '0';
+			Ctrl_Reg_KT_Enb <= '0';
+		elsif state_now = busy then
+			if round = 10 then
+				Ctrl_Mux_E5 <= '1';
+			else
+				Ctrl_Mux_E5 <= '0';
+			end if;
+			--
+			if round >= 2 then
+				Ctrl_Mux_E1 <= '1';
+				Ctrl_Mux_K1 <= '1';
+			else
+				Ctrl_Mux_E1 <= '0';
+				Ctrl_Mux_K1 <= '0';
+			end if;
+			Ctrl_Reg_C_Enb <= '1';
+			Ctrl_Reg_KT_Enb <= '1';
+		elsif state_now = done then
+			Ctrl_Mux_E1 <= '0';
+			Ctrl_Mux_K1 <= '0';
+			Ctrl_Mux_E5 <= '1';
+			Ctrl_Reg_C_Enb <= '0';
+			Ctrl_Reg_KT_Enb <= '0';
+		end if;
 	end process;
 end architecture RTL;
