@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+
+# Quartus build output
+db/
+incremental_db/
+output_files/
+*.qws
+*.bak
+
+# ModelSim / Questa simulation
+work/
+transcript
+*.wlf
