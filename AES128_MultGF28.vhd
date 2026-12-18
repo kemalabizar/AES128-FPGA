@@ -38,9 +38,10 @@ architecture RTL of AES128_MultGF28 is
 	signal D : std_logic_vector (7 downto 0);
 begin
 	C <= std_logic_vector (unsigned(X) sll 1);
-	process begin
+	process (X, C) begin
 		if X(7) = '1' then D <= C xor "00011011";
-		elsif X(7) = '0' then D <= C;
+		else
+			 D <= C;
 		end if;
 	end process;
 	Y <= D;

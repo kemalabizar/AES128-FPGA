@@ -40,7 +40,7 @@ architecture RTL of Subcomp_Mux128_2 is
 begin
 	process (D0, D1, C, SEL) begin
 		if SEL = '0' then C <= D0;
-		elsif SEL = '1' then C <= D1;
+		else C <= D1;
 		end if;
 	end process;
 	Q <= C;
