@@ -58,7 +58,7 @@ architecture RTL of AES128_Core is
 	-- Key schedule module (one step)
 	component AES128_KeyExpansion is port (
 		keyIn		: in std_logic_vector (127 downto 0);
-		roundnum	: in std_logic_vector (3 downto 0);
+		roundnum	: in unsigned (3 downto 0);
 		keyOut		: out std_logic_vector (127 downto 0)
 	); end component AES128_KeyExpansion;
 
@@ -70,15 +70,13 @@ architecture RTL of AES128_Core is
 	signal key_reg		: std_logic_vector (127 downto 0) := (others => '0');	-- round key K(i-1)
 	signal round_cnt	: unsigned (3 downto 0) := (others => '0');			-- round number 1..10
 	-- Intermediate buses
-	signal roundnum		: std_logic_vector (3 downto 0);
 	signal next_key		: std_logic_vector (127 downto 0);	-- round key K(i)
 	signal round_out	: std_logic_vector (127 downto 0);	-- state after this round
 	signal last_round	: std_logic;
 begin
 	Round_Datapath	: AES128_Pipeline_Encryption port map (Pr => state_reg, Kr => next_key, Cr => round_out, LastRound => last_round);
-	Key_Schedule	: AES128_KeyExpansion port map (keyIn => key_reg, roundnum => roundnum, keyOut => next_key);
+	Key_Schedule	: AES128_KeyExpansion port map (keyIn => key_reg, roundnum => round_cnt, keyOut => next_key);
 
-	roundnum	<= std_logic_vector (round_cnt);
 	last_round	<= '1' when round_cnt = 10 else '0';
 
 	process (clk) begin

@@ -38,7 +38,7 @@ entity Subcomp_Mux128_2 is port (
 architecture RTL of Subcomp_Mux128_2 is
 	signal C : std_logic_vector (127 downto 0);
 begin
-	process (D0, D1, C, SEL) begin
+	process (D0, D1, SEL) begin
 		if SEL = '0' then C <= D0;
 		else C <= D1;
 		end if;
