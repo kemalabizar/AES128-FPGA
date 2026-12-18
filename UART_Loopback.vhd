@@ -1,6 +1,6 @@
 -- UART Loopback test top-level for DE1 (version 0.1)
 -- Copyright (c) 2026 Muhammad Kemal Abizar, Galvin Efrem Lesmana, Hanif Abdul Aziz
--- NOTE 26/11/2026: Diuji di GHDL lewat tb_UART_Loopback.vhd, belum diuji di board
+-- NOTE 26/11/2026: Diuji di Questa, belum diuji di board
 
 --	MIT License
 --
