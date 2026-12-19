@@ -1,0 +1,69 @@
+# Real design: AES-128 CFB over UART
+# Board: Altera DE1 (Cyclone II). Build with Quartus II 13.0 SP1, newer versions do not support this chip.
+set_global_assignment -name FAMILY "Cyclone II"
+set_global_assignment -name DEVICE EP2C20F484C7
+set_global_assignment -name TOP_LEVEL_ENTITY Top
+set_global_assignment -name LAST_QUARTUS_VERSION "13.0 SP1"
+set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
+set_global_assignment -name VHDL_INPUT_VERSION VHDL_1993
+
+# Unused pins stay inputs, so they can't fight the other chips on the board
+set_global_assignment -name RESERVE_ALL_UNUSED_PINS "AS INPUT TRI-STATED"
+
+# Source files
+set_global_assignment -name VHDL_FILE Top.vhd
+set_global_assignment -name VHDL_FILE Controller.vhd
+set_global_assignment -name VHDL_FILE UART_RX.vhd
+set_global_assignment -name VHDL_FILE UART_TX.vhd
+set_global_assignment -name VHDL_FILE UART_RX128.vhd
+set_global_assignment -name VHDL_FILE UART_TX128.vhd
+set_global_assignment -name VHDL_FILE AES128_CFB.vhd
+set_global_assignment -name VHDL_FILE AES128_Core.vhd
+set_global_assignment -name VHDL_FILE AES128_Pipeline_Encryption.vhd
+set_global_assignment -name VHDL_FILE AES128_KeyExpansion.vhd
+set_global_assignment -name VHDL_FILE AES128_SubBytes.vhd
+set_global_assignment -name VHDL_FILE AES128_SBox.vhd
+set_global_assignment -name VHDL_FILE AES128_ShiftRows.vhd
+set_global_assignment -name VHDL_FILE AES128_MixColumns.vhd
+set_global_assignment -name VHDL_FILE AES128_PerColumnMix.vhd
+set_global_assignment -name VHDL_FILE AES128_MultGF28.vhd
+set_global_assignment -name VHDL_FILE AES128_AddRoundKey.vhd
+set_global_assignment -name VHDL_FILE Subcomp_Mux128_2.vhd
+set_global_assignment -name VHDL_FILE Subcomp_Mux8_2.vhd
+set_global_assignment -name SDC_FILE AES128_FPGA.sdc
+
+# Pins (from the official DE1_TOP demo project)
+set_location_assignment PIN_L1 -to CLOCK_50
+set_location_assignment PIN_R22 -to KEY[0]
+set_location_assignment PIN_R21 -to KEY[1]
+set_location_assignment PIN_T22 -to KEY[2]
+set_location_assignment PIN_T21 -to KEY[3]
+set_location_assignment PIN_R20 -to LEDR[0]
+set_location_assignment PIN_R19 -to LEDR[1]
+set_location_assignment PIN_U19 -to LEDR[2]
+set_location_assignment PIN_Y19 -to LEDR[3]
+set_location_assignment PIN_T18 -to LEDR[4]
+set_location_assignment PIN_V19 -to LEDR[5]
+set_location_assignment PIN_Y18 -to LEDR[6]
+set_location_assignment PIN_U18 -to LEDR[7]
+set_location_assignment PIN_R18 -to LEDR[8]
+set_location_assignment PIN_R17 -to LEDR[9]
+set_location_assignment PIN_F14 -to UART_RXD
+set_location_assignment PIN_G12 -to UART_TXD
+set_instance_assignment -name IO_STANDARD LVTTL -to CLOCK_50
+set_instance_assignment -name IO_STANDARD LVTTL -to KEY[0]
+set_instance_assignment -name IO_STANDARD LVTTL -to KEY[1]
+set_instance_assignment -name IO_STANDARD LVTTL -to KEY[2]
+set_instance_assignment -name IO_STANDARD LVTTL -to KEY[3]
+set_instance_assignment -name IO_STANDARD LVTTL -to LEDR[0]
+set_instance_assignment -name IO_STANDARD LVTTL -to LEDR[1]
+set_instance_assignment -name IO_STANDARD LVTTL -to LEDR[2]
+set_instance_assignment -name IO_STANDARD LVTTL -to LEDR[3]
+set_instance_assignment -name IO_STANDARD LVTTL -to LEDR[4]
+set_instance_assignment -name IO_STANDARD LVTTL -to LEDR[5]
+set_instance_assignment -name IO_STANDARD LVTTL -to LEDR[6]
+set_instance_assignment -name IO_STANDARD LVTTL -to LEDR[7]
+set_instance_assignment -name IO_STANDARD LVTTL -to LEDR[8]
+set_instance_assignment -name IO_STANDARD LVTTL -to LEDR[9]
+set_instance_assignment -name IO_STANDARD LVTTL -to UART_RXD
+set_instance_assignment -name IO_STANDARD LVTTL -to UART_TXD

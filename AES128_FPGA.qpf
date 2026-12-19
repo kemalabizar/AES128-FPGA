@@ -1,0 +1,7 @@
+QUARTUS_VERSION = "13.0"
+
+# Revisions (the first one is opened by default)
+# AES128_FPGA : the real design (Top.vhd)
+# UART_Test   : echo test for cable, COM port and pins (UART_Loopback.vhd)
+PROJECT_REVISION = "AES128_FPGA"
+PROJECT_REVISION = "UART_Test"
