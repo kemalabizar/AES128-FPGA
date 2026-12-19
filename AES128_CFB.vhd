@@ -24,10 +24,9 @@
 --	OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 --	SOFTWARE.
 
--- CFB-128:  data_out = data_in xor AES(key, feedback)
---   encrypt (decrypt = '0'): data_in = plaintext,  feedback <= data_out (ciphertext)
---   decrypt (decrypt = '1'): data_in = ciphertext, feedback <= data_in  (ciphertext)
--- The feedback is always the ciphertext, so the AES core only ever encrypts.
+-- CFB-128 encryption:  ciphertext = plaintext xor AES(key, feedback)
+--   data_in = plaintext, data_out = ciphertext
+--   feedback = IV for the first block, then the previous ciphertext
 -- Usage: pulse load_iv once per message, then pulse start once per block.
 -- done = '1' for one clock when data_out is ready; data_out holds until the next block.
 
@@ -42,7 +41,6 @@ entity AES128_CFB is
 		key			: in std_logic_vector (127 downto 0);
 		iv			: in std_logic_vector (127 downto 0);
 		load_iv		: in std_logic;							-- '1' for 1 clock: feedback <= iv
-		decrypt		: in std_logic;							-- '0' = encrypt, '1' = decrypt
 		data_in		: in std_logic_vector (127 downto 0);
 		start		: in std_logic;							-- '1' for 1 clock: process data_in
 		data_out	: out std_logic_vector (127 downto 0);
@@ -66,7 +64,6 @@ architecture RTL of AES128_CFB is
 	-- Registers
 	signal feedback		: std_logic_vector (127 downto 0) := (others => '0');	-- IV, then previous ciphertext
 	signal din_reg		: std_logic_vector (127 downto 0) := (others => '0');	-- copy of data_in
-	signal dec_reg		: std_logic := '0';										-- copy of decrypt
 	signal dout_reg		: std_logic_vector (127 downto 0) := (others => '0');
 	signal core_start	: std_logic := '0';
 	-- Intermediate buses
@@ -97,21 +94,16 @@ begin
 							feedback <= iv;
 						elsif start = '1' then
 							din_reg		<= data_in;
-							dec_reg		<= decrypt;
 							core_start	<= '1';
 							state		<= RUN;
 						end if;
 
 					when RUN =>
 						if core_done = '1' then
-							dout_reg <= result;
-							if dec_reg = '1' then
-								feedback <= din_reg;		-- decrypt: input was the ciphertext
-							else
-								feedback <= result;			-- encrypt: output is the ciphertext
-							end if;
-							done	<= '1';
-							state	<= IDLE;
+							dout_reg	<= result;
+							feedback	<= result;			-- ciphertext feeds the next block
+							done		<= '1';
+							state		<= IDLE;
 						end if;
 
 				end case;

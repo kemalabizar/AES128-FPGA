@@ -24,20 +24,12 @@
 --	OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 --	SOFTWARE.
 
--- Protocol (same as AES128_App.py):
---   PC -> FPGA : mode (1 byte, 'E' = x"45" or 'D' = x"44")
---                block count (2 bytes, high byte first)
---                IV (16 bytes)
---                then each block (16 bytes)
---   FPGA -> PC : 16 bytes back for each block
--- Bytes other than 'E'/'D' while waiting for a mode are ignored.
--- If the PC stops in the middle of a message, the controller gives up after
--- TIMEOUT_CLKS clocks without a new byte and waits for a new mode byte.
 
 library IEEE;
 use IEEE.std_logic_1164.all;
 use IEEE.numeric_std.all;
 
+-- Define entity
 entity Controller is
 	generic (TIMEOUT_CLKS : integer := 25000000);			-- 0.5 s at 50 MHz
 	port (
@@ -52,7 +44,6 @@ entity Controller is
 		rx_block_valid	: in std_logic;
 		-- to/from AES128_CFB
 		cfb_load_iv		: out std_logic;
-		cfb_decrypt		: out std_logic;
 		cfb_data		: out std_logic_vector (127 downto 0);	-- IV or data block
 		cfb_start		: out std_logic;
 		cfb_done		: in std_logic;
@@ -67,7 +58,6 @@ end entity Controller;
 architecture RTL of Controller is
 	type state_t is (WAIT_MODE, WAIT_COUNT_HI, WAIT_COUNT_LO, WAIT_IV, LOAD_IV, WAIT_BLOCK, WAIT_CFB, WAIT_TX);
 	signal state		: state_t := WAIT_MODE;
-	signal decrypt_reg	: std_logic := '0';
 	signal blocks_left	: unsigned (15 downto 0) := (others => '0');
 	signal block_reg	: std_logic_vector (127 downto 0) := (others => '0');	-- last received block
 	signal block_ready	: std_logic := '0';										-- block_reg not used yet
@@ -83,7 +73,7 @@ begin
 				block_ready	<= '0';
 				idle_cnt	<= 0;
 			else
-				-- keep every received block, also if it arrives while the previous one is still busy
+				-- keep every received block
 				if rx_block_valid = '1' then
 					block_reg	<= rx_block;
 					block_ready	<= '1';
@@ -94,12 +84,8 @@ begin
 					when WAIT_MODE =>
 						block_ready <= '0';
 						if rx_valid = '1' then
-							if rx_data = x"45" then			-- 'E'
-								decrypt_reg	<= '0';
-								state		<= WAIT_COUNT_HI;
-							elsif rx_data = x"44" then		-- 'D'
-								decrypt_reg	<= '1';
-								state		<= WAIT_COUNT_HI;
+							if rx_data = x"45" then			-- 'E', other bytes are ignored
+								state <= WAIT_COUNT_HI;
 							end if;
 						end if;
 
@@ -154,7 +140,7 @@ begin
 
 				end case;
 
-				-- timeout: only counts while waiting for bytes from the PC
+				-- timeout
 				if rx_valid = '1' or rx_block_valid = '1' or block_ready = '1' or state = WAIT_MODE
 					or state = LOAD_IV or state = WAIT_CFB or state = WAIT_TX then
 					idle_cnt <= 0;
@@ -168,7 +154,6 @@ begin
 		end if;
 	end process;
 
-	cfb_decrypt		<= decrypt_reg;
 	cfb_data		<= block_reg;
 	rx128_enable	<= '0' when state = WAIT_MODE or state = WAIT_COUNT_HI or state = WAIT_COUNT_LO else '1';
 	busy			<= '0' when state = WAIT_MODE else '1';

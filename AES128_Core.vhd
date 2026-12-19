@@ -24,15 +24,6 @@
 --	OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 --	SOFTWARE.
 
--- Encrypts one 128-bit block by running AES128_Pipeline_Encryption (one round)
--- ten times, with AES128_KeyExpansion generating each round key on the fly.
--- FSM: IDLE -> INIT (round 0) -> ROUND (rounds 1..10, one per clock) -> FINISH -> IDLE
--- Usage: hold plaintext and key steady, pulse start = '1' for one clock.
--- done = '1' for one clock when ciphertext is ready (13 clocks after start).
--- ciphertext keeps its value until the next start.
--- The last state is called FINISH, not DONE, because VHDL is case-insensitive
--- and DONE would clash with the port name done.
-
 library IEEE;
 use IEEE.std_logic_1164.all;
 use IEEE.numeric_std.all;

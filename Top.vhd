@@ -100,7 +100,6 @@ architecture RTL of Top is
 			key			: in std_logic_vector (127 downto 0);
 			iv			: in std_logic_vector (127 downto 0);
 			load_iv		: in std_logic;
-			decrypt		: in std_logic;
 			data_in		: in std_logic_vector (127 downto 0);
 			start		: in std_logic;
 			data_out	: out std_logic_vector (127 downto 0);
@@ -118,7 +117,6 @@ architecture RTL of Top is
 			rx_block		: in std_logic_vector (127 downto 0);
 			rx_block_valid	: in std_logic;
 			cfb_load_iv		: out std_logic;
-			cfb_decrypt		: out std_logic;
 			cfb_data		: out std_logic_vector (127 downto 0);
 			cfb_start		: out std_logic;
 			cfb_done		: in std_logic;
@@ -138,7 +136,6 @@ architecture RTL of Top is
 	signal rx_block_valid	: std_logic;
 	-- Controller <-> AES128_CFB
 	signal cfb_load_iv		: std_logic;
-	signal cfb_decrypt		: std_logic;
 	signal cfb_data			: std_logic_vector (127 downto 0);
 	signal cfb_start		: std_logic;
 	signal cfb_out			: std_logic_vector (127 downto 0);
@@ -176,7 +173,7 @@ begin
 			clk => CLOCK_50, rst => rst,
 			rx_data => rx_data, rx_valid => rx_valid,
 			rx128_enable => rx128_enable, rx_block => rx_block, rx_block_valid => rx_block_valid,
-			cfb_load_iv => cfb_load_iv, cfb_decrypt => cfb_decrypt, cfb_data => cfb_data,
+			cfb_load_iv => cfb_load_iv, cfb_data => cfb_data,
 			cfb_start => cfb_start, cfb_done => cfb_done,
 			tx_block_start => tx_block_start, tx_block_done => tx_block_done,
 			busy => ctrl_busy
@@ -185,7 +182,7 @@ begin
 	Cipher : AES128_CFB
 		port map (
 			clk => CLOCK_50, rst => rst, key => AES_KEY,
-			iv => cfb_data, load_iv => cfb_load_iv, decrypt => cfb_decrypt,
+			iv => cfb_data, load_iv => cfb_load_iv,
 			data_in => cfb_data, start => cfb_start,
 			data_out => cfb_out, done => cfb_done
 		);
