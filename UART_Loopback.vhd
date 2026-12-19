@@ -65,6 +65,11 @@ architecture RTL of UART_Loopback is
 	signal rx_byte	: std_logic_vector (7 downto 0);
 	signal rx_valid	: std_logic;
 	signal tx_busy	: std_logic;
+	-- One-byte buffer: a new byte can arrive while the previous one is still being sent
+	signal buf		: std_logic_vector (7 downto 0) := (others => '0');
+	signal buf_full	: std_logic := '0';
+	signal tx_byte	: std_logic_vector (7 downto 0) := (others => '0');
+	signal tx_start	: std_logic := '0';
 begin
 	rst <= not KEY(0);
 
@@ -78,9 +83,28 @@ begin
 	Transmitter : UART_TX
 		generic map (CLKS_PER_BIT => CLKS_PER_BIT)
 		port map (
-			clk => CLOCK_50, rst => rst, tx_start => rx_valid,
-			tx_data => rx_byte, tx => UART_TXD, tx_busy => tx_busy
+			clk => CLOCK_50, rst => rst, tx_start => tx_start,
+			tx_data => tx_byte, tx => UART_TXD, tx_busy => tx_busy
 		);
+
+	process (CLOCK_50) begin
+		if rising_edge(CLOCK_50) then
+			tx_start <= '0';								-- default: pulse lasts one clock
+			if rst = '1' then
+				buf_full <= '0';
+			else
+				if buf_full = '1' and tx_busy = '0' and tx_start = '0' then
+					tx_byte		<= buf;
+					tx_start	<= '1';
+					buf_full	<= '0';
+				end if;
+				if rx_valid = '1' then
+					buf			<= rx_byte;
+					buf_full	<= '1';
+				end if;
+			end if;
+		end if;
+	end process;
 
 	LEDR (7 downto 0)	<= rx_byte;
 	LEDR (8)			<= tx_busy;

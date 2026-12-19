@@ -31,13 +31,15 @@
 --                then each block (16 bytes)
 --   FPGA -> PC : 16 bytes back for each block
 -- Bytes other than 'E'/'D' while waiting for a mode are ignored.
--- If the PC stops in the middle of a message, press KEY0 (reset).
+-- If the PC stops in the middle of a message, the controller gives up after
+-- TIMEOUT_CLKS clocks without a new byte and waits for a new mode byte.
 
 library IEEE;
 use IEEE.std_logic_1164.all;
 use IEEE.numeric_std.all;
 
 entity Controller is
+	generic (TIMEOUT_CLKS : integer := 25000000);			-- 0.5 s at 50 MHz
 	port (
 		clk				: in std_logic;
 		rst				: in std_logic;
@@ -69,6 +71,7 @@ architecture RTL of Controller is
 	signal blocks_left	: unsigned (15 downto 0) := (others => '0');
 	signal block_reg	: std_logic_vector (127 downto 0) := (others => '0');	-- last received block
 	signal block_ready	: std_logic := '0';										-- block_reg not used yet
+	signal idle_cnt		: integer range 0 to TIMEOUT_CLKS - 1 := 0;				-- clocks since the last byte
 begin
 	process (clk) begin
 		if rising_edge(clk) then
@@ -78,6 +81,7 @@ begin
 			if rst = '1' then
 				state		<= WAIT_MODE;
 				block_ready	<= '0';
+				idle_cnt	<= 0;
 			else
 				-- keep every received block, also if it arrives while the previous one is still busy
 				if rx_block_valid = '1' then
@@ -149,6 +153,17 @@ begin
 						end if;
 
 				end case;
+
+				-- timeout: only counts while waiting for bytes from the PC
+				if rx_valid = '1' or rx_block_valid = '1' or block_ready = '1' or state = WAIT_MODE
+					or state = LOAD_IV or state = WAIT_CFB or state = WAIT_TX then
+					idle_cnt <= 0;
+				elsif idle_cnt = TIMEOUT_CLKS - 1 then
+					idle_cnt	<= 0;
+					state		<= WAIT_MODE;
+				else
+					idle_cnt <= idle_cnt + 1;
+				end if;
 			end if;
 		end if;
 	end process;
