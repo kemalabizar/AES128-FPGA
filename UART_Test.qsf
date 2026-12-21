@@ -51,3 +51,5 @@ set_instance_assignment -name IO_STANDARD LVTTL -to LEDR[8]
 set_instance_assignment -name IO_STANDARD LVTTL -to LEDR[9]
 set_instance_assignment -name IO_STANDARD LVTTL -to UART_RXD
 set_instance_assignment -name IO_STANDARD LVTTL -to UART_TXD
+
+set_global_assignment -name RESERVE_ALL_UNUSED_PINS_NO_OUTPUT_GND "AS INPUT TRI-STATED"

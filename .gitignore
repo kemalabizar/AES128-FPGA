@@ -13,3 +13,6 @@ output_files/
 work/
 transcript
 *.wlf
+
+*.enc
+.vscode/
